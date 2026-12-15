@@ -128,7 +128,7 @@ class User {
 	public function array_id_exist($id)
 	{
 		if(!is_null($this->id)){
-			if(!is_null($this->data) || isset($this->data['likes'])){
+			if(!is_null($this->data) && isset($this->data['likes'])){
 				$index = 1;
 				foreach ($this->data['likes'] as $val) {
 					if($val == $id){

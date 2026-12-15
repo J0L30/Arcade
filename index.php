@@ -45,6 +45,10 @@ if(SUB_FOLDER != ""){
 		array_shift($url_params);
 	}
 }
+if(PRETTY_URL && isset($url_params[0]) && $url_params[0] === 'index.php'){
+	// Direct access to /index.php shows the home page, not a 404
+	array_shift($url_params);
+}
 
 // BEGIN MULTI-LANGUAGE
 if (array_key_exists('lang', $_GET)) {

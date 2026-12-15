@@ -1,0 +1,7 @@
+{
+	"name": "dark-grid",
+	"version": "1.0.0",
+	"author": "CloudArcade",
+	"description": "Dark grid theme bundled with this CloudArcade build.",
+	"target_version": "1.6.0"
+}

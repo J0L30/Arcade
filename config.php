@@ -12,14 +12,23 @@ if(!file_exists( __DIR__."/connect.php") ){
 require("connect.php");
 require("includes/version.php");
 
-function handleException( $exception ) {
-	echo($exception);
-	error_log( $exception->getMessage() );
-}
-
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
+// Errors must not be printed on a live site: a stack trace can leak database
+// credentials and server paths. Enable them only for local debugging with
+// CLOUDARCADE_DEBUG=1 in the web server environment.
+$ca_debug = (getenv('CLOUDARCADE_DEBUG') === '1');
+ini_set('display_errors', $ca_debug ? '1' : '0');
+ini_set('display_startup_errors', $ca_debug ? '1' : '0');
 error_reporting(E_ALL);
+
+function handleException( $exception ) {
+	error_log( 'CloudArcade: ' . $exception->getMessage() . ' in ' . $exception->getFile() . ':' . $exception->getLine() );
+	if(getenv('CLOUDARCADE_DEBUG') === '1'){
+		echo $exception;
+	} else {
+		http_response_code(500);
+		echo 'Something went wrong. Please try again later.';
+	}
+}
 
 set_exception_handler( 'handleException' );
 

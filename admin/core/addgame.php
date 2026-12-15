@@ -51,6 +51,7 @@ if(!check_purchase_code() && !ADMIN_DEMO){
 		?>
 		<div class="tab-pane tab-container <?php echo (!isset($_GET['slug'])) ? 'active' : 'fade'; ?>" id="addgame">
 			<form id="form-uploadgame" action="upload.php" enctype="multipart/form-data" autocomplete="off" method="post">
+				<?php echo csrf_field(); ?>
 				<input type="hidden" name="source" value="self"/>
 				<input type="hidden" name="tags" value=""/>
 				<div class="mb-3">

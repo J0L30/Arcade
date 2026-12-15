@@ -3,8 +3,12 @@
 	<div class="game-container">
 		<?php widget_aside('top-content') ?>
 		<div class="content-wrapper">
-			<h3 class="item-title"><?php _e('%a Games', esc_string($archive_title)) ?></h3>
-			<p><?php _e('%a games in total.', esc_int($total_games)) ?> <?php _e('Page %a of %b', esc_int($cur_page), esc_int($total_page)) ?></p>
+			<?php ca_breadcrumbs(array(
+				array('name' => _t('Home'), 'url' => ca_home_url()),
+				array('name' => $archive_title, 'url' => isset($ca_canonical_url) ? $ca_canonical_url : '')
+			)); ?>
+			<h1 class="item-title archive-title"><?php _e('%a Games', esc_string($archive_title)) ?></h1>
+			<p class="archive-meta"><?php _e('%a games in total.', esc_int($total_games)) ?> <?php _e('Page %a of %b', esc_int($cur_page), esc_int($total_page)) ?></p>
 			<?php
 			if($category->description != ''){
 				echo '<p class="category-description">';
@@ -19,7 +23,7 @@
 				</div>
 			</div>
 			<div class="pagination-wrapper">
-				<nav aria-label="Page navigation example">
+				<nav aria-label="<?php echo esc_attr(_t('Page navigation')); ?>">
 					<?php
 					$cur_page = 1;
 					if(isset($_GET['page'])){

@@ -21,12 +21,12 @@ if(get_setting_value('comments')){
 			}
 			$sql = 'INSERT INTO comments (parent_id, game_id, comment, sender_id, sender_username, created_date, approved) VALUES (:parent_id, :game_id, :comment, :sender_id, :sender_username, :created_date, :approved)';
 			$st = $conn->prepare($sql);
-			$st->bindValue(":parent_id", $_POST['parent'], PDO::PARAM_INT);
+			$st->bindValue(":parent_id", $parent_id, PDO::PARAM_INT);
 			$st->bindValue(":game_id", $_POST['game_id'], PDO::PARAM_INT);
 			$st->bindValue(":comment", $_POST['content'], PDO::PARAM_STR);
 			$st->bindValue(":sender_id", $login_user->id, PDO::PARAM_INT);
 			$st->bindValue(":sender_username", $login_user->username, PDO::PARAM_STR);
-			$st->bindValue(":created_date", date('Y-m-d H:m:s'), PDO::PARAM_STR);
+			$st->bindValue(":created_date", date('Y-m-d H:i:s'), PDO::PARAM_STR);
 			$st->bindValue(":approved", $approved, PDO::PARAM_INT);
 			$st->execute();
 
@@ -59,8 +59,11 @@ if(get_setting_value('comments')){
 			return;
 		}
 		$conn = open_connection();
-		if(!$_POST['parent']){
-			$_POST['parent'] = null;
+		$parent_id = null;
+		if(isset($_POST['parent']) && $_POST['parent'] !== ''){
+			$parent_id = (int)$_POST['parent'];
+		} elseif(isset($_POST['parent_id']) && $_POST['parent_id'] !== ''){
+			$parent_id = (int)$_POST['parent_id'];
 		}
 		$_POST['content'] = trim_string(comment_filtering($_POST['content']));
 		$approved = 1;
@@ -70,12 +73,12 @@ if(get_setting_value('comments')){
 		}
 		$sql = 'INSERT INTO comments (parent_id, game_id, comment, sender_id, sender_username, created_date, approved) VALUES (:parent_id, :game_id, :comment, :sender_id, :sender_username, :created_date, :approved)';
 		$st = $conn->prepare($sql);
-		$st->bindValue(":parent_id", $_POST['parent'], PDO::PARAM_INT);
+		$st->bindValue(":parent_id", $parent_id, PDO::PARAM_INT);
 		$st->bindValue(":game_id", $_POST['game_id'], PDO::PARAM_INT);
 		$st->bindValue(":comment", $_POST['content'], PDO::PARAM_STR);
 		$st->bindValue(":sender_id", $login_user->id, PDO::PARAM_INT);
 		$st->bindValue(":sender_username", $login_user->username, PDO::PARAM_STR);
-		$st->bindValue(":created_date", date('Y-m-d H:m:s'), PDO::PARAM_STR);
+		$st->bindValue(":created_date", date('Y-m-d H:i:s'), PDO::PARAM_STR);
 		$st->bindValue(":approved", $approved, PDO::PARAM_INT);
 		$st->execute();
 		$login_user->add_xp(20);

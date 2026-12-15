@@ -50,28 +50,22 @@ function show_user_profile_header(){
 
 	if($login_user){
 	?>
-	<div class="user-avatar">
-		<img src="<?php echo get_user_avatar() ?>">
-	</div>
-	<ul class="user-links hidden">
-		<li>
-			<strong>
-				<?php echo $login_user->username ?>
-			</strong>
-			<div class="label-xp"><?php echo $login_user->xp ?>xp</div>
-		</li>
-		<hr>
-		<a href="<?php echo get_permalink('user', $login_user->username) ?>">
-			<li><?php _e('My Profile') ?></li>
-		</a>
-		<a href="<?php echo get_permalink('user', $login_user->username, array('edit' => 'edit')) ?>">
-			<li><?php _e('Edit Profile') ?></li>
-		</a>
-		<hr>
-		<a href="<?php echo DOMAIN ?>admin.php?action=logout">
-			<li class="text-danger"><?php _e('Log Out') ?></li>
-		</a>
-	</ul>
+	<details class="user-menu">
+		<summary aria-label="<?php echo esc_attr(_t('Account menu')); ?>">
+			<img class="user-avatar-img" src="<?php echo get_user_avatar() ?>" alt="">
+			<span class="user-menu-name"><?php echo esc_html($login_user->username) ?></span>
+			<i class="fa fa-angle-down" aria-hidden="true"></i>
+		</summary>
+		<div class="user-menu-panel">
+			<div class="user-menu-head">
+				<strong><?php echo esc_html($login_user->username) ?></strong>
+				<span><?php echo esc_html($login_user->xp) ?> XP</span>
+			</div>
+			<a href="<?php echo get_permalink('user', $login_user->username) ?>"><?php _e('My Profile') ?></a>
+			<a href="<?php echo get_permalink('user', $login_user->username, array('edit' => 'edit')) ?>"><?php _e('Edit Profile') ?></a>
+			<a class="danger" href="<?php echo DOMAIN ?>admin.php?action=logout"><?php _e('Log Out') ?></a>
+		</div>
+	</details>
 	<?php
 	}
 }
