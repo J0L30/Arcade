@@ -69,7 +69,10 @@
 					});
 					node.classList.remove('item-append-template');
 					var star = node.querySelector('.star-rating img');
-					if (star) star.setAttribute('src', star.getAttribute('src').replace('{{rating}}', rating(game)));
+					if (star) {
+						var starSrc = star.getAttribute('data-rating-src') || star.getAttribute('src');
+						star.setAttribute('src', starSrc.replace('{{rating}}', rating(game)));
+					}
 					node.querySelectorAll('.small-thumb').forEach(function (i2) { i2.classList.remove('lazyload'); });
 					grid.appendChild(node);
 				});
