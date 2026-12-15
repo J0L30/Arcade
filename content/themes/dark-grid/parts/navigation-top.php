@@ -9,7 +9,7 @@ $ca_nav_action = PRETTY_URL ? get_permalink('search') : DOMAIN . 'index.php';
 	<button class="btn" type="submit"><?php echo esc_html(_t('Search')); ?></button>
 </form>
 <ul class="nav-links">
-	<li class="nav-item"><a class="nav-link" href="<?php echo esc_url(DOMAIN); ?>"><?php echo esc_html(_t('Home')); ?></a></li>
+	<li class="nav-item"><a class="nav-link" href="<?php echo esc_url(ca_home_url()); ?>"><?php echo esc_html(_t('Home')); ?></a></li>
 	<?php if (get_setting_value('show_login') && !$login_user) { ?>
 		<li class="nav-item"><a class="nav-link" href="<?php echo esc_url(get_permalink('login')); ?>"><?php echo esc_html(_t('Login')); ?></a></li>
 		<?php if (get_setting_value('user_register')) { ?>

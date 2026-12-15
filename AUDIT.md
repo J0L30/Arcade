@@ -246,3 +246,42 @@ Not checked:
 Notes:
 
 - The local test game CSS was adjusted so Star Catcher fits its player frame. This file is in `games/`, which is ignored by Git.
+
+---
+
+## 11. Technical and on-page SEO upgrade (2026-12-15)
+
+Guide checked: current Google Search Central docs — SEO Starter Guide, the generative AI optimization guide (crawlable HTML, clear structure, indexable pages), and the sitemap guide.
+
+Added or fixed:
+
+- `robots.php` + `.htaccess` rewrite for `/robots.txt`: public rules that allow pages and assets, block admin/private code, search, login, register, user and splash pages, and point to the absolute sitemap URL.
+- `sitemap.php` + `.htaccess` rewrite for `/sitemap.xml`: public dynamic XML with home, visible categories, published games, used tags and blog posts (if plugin active). Games include `lastmod`. Admin POST button still writes a static `sitemap.xml`.
+- `ca_seo_head()` in `content/themes/theme-functions.php`: one source for description, robots, canonical, Open Graph, Twitter card, theme color and JSON-LD. Titles and descriptions are trimmed safely to 160 characters on word boundaries.
+- Canonical URLs: set per page (home, game, category, tag, search, login, register, user, splash, 404). Removes tracking query strings; keeps pagination paths.
+- Robots control: `index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1` on public pages; `noindex, follow` on search, login, register, user profiles, splash, fullscreen player and 404. 404 has no canonical.
+- Structured data (JSON-LD): `Organization` + `WebSite` with `SearchAction` on home; `VideoGame` (genre, platform, free offer, publish date, aggregate rating when votes exist) + `BreadcrumbList` on game pages; `CollectionPage` + `BreadcrumbList` + `ItemList` on category and tag pages. No schema on noindex pages.
+- Meta titles and descriptions:
+  - Game: `{game} - Play Online Free | {site}` with description fallback when the game has no description.
+  - Category / tag: `{name} Games - Play Online Free | {site}` with useful fallback description.
+  - Search: cleaner title and description when the query is empty.
+- Visible breadcrumbs with `aria-current` on game, category and tag pages; archive/tag/search headings are now `h1`; breadcrumb CSS added.
+- Default social share image `images/og-default.png` (1200x630) used when a page has no game thumbnail.
+- `html lang` now follows the site language setting, not only `?lang=`.
+- `includes/page-full.php`: added `noindex` and canonical to the main game page.
+- `.htaccess` SEO rewrites placed before the front-controller rule.
+
+Checked:
+
+- Apache 2.4.58 + PHP 8.3 FPM with real `.htaccess`: `/robots.txt` 200 text/plain, `/sitemap.xml` 200 application/xml, sitemap XML parses with 10 URLs (home, 3 categories, 2 games, 4 tags); game canonical and robots tags are correct.
+- Preview site: home, game, category, tag, search, login, register, user, 404 and fullscreen pages return expected status. Each public page has one title, one description, canonical, robots, OG/Twitter tags and valid JSON-LD. Noindex pages emit no schema. JSON-LD parses with no errors.
+- `sitemap.xml` and `robots.txt` on the HTTPS preview use the preview domain.
+- Chrome preview at 1440px and 390px: breadcrumbs render on game/category/tag, `h1` count is 1, no horizontal overflow, no console errors.
+- PHP lint passes for all changed files.
+
+Not checked:
+
+- Submitting the sitemap in Google Search Console or Rich Results Test (needs a live public domain and property access).
+- Admin POST "Generate sitemap" with a browser session.
+- Very large catalogs (45,000 game cap per sitemap) or sitemap index splitting.
+- Local business / Google Business Profile items (not applicable to this online game site).

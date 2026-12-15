@@ -3,6 +3,23 @@
 	<div class="game-container">
 		<?php widget_aside('top-content') ?>
 		<div class="content-wrapper game-page">
+			<?php
+			$ca_crumb_cats = $game->category ? $game->getCategoryList() : array();
+			$ca_first_crumb_cat = null;
+			foreach ($ca_crumb_cats as $ca_crumb_row) {
+				$ca_crumb_obj = Category::getById(isset($ca_crumb_row['id']) ? $ca_crumb_row['id'] : 0);
+				if ($ca_crumb_obj) {
+					$ca_first_crumb_cat = $ca_crumb_obj;
+					break;
+				}
+			}
+			$ca_crumbs = array(array('name' => _t('Home'), 'url' => ca_home_url()));
+			if ($ca_first_crumb_cat) {
+				$ca_crumbs[] = array('name' => $ca_first_crumb_cat->name, 'url' => get_permalink('category', $ca_first_crumb_cat->slug));
+			}
+			$ca_crumbs[] = array('name' => $game->title, 'url' => get_permalink('game', $game->slug));
+			ca_breadcrumbs($ca_crumbs);
+			?>
 			<div class="game-layout">
 				<div class="game-content">
 					<?php

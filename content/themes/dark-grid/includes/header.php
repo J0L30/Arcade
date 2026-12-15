@@ -3,26 +3,9 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-		<title><?php echo get_page_title() ?></title>
-		<?php the_canonical_link() ?>
-		<meta name="description" content="<?php echo substr(esc_string($meta_description), 0, 160) ?>">
-		<?php
-			if(isset($game)){ //Game page
-				?>
-				<meta name="twitter:card" content="summary_large_image" />
-				<meta name="twitter:title" content="<?php echo htmlspecialchars( $page_title )?>" />
-				<meta name="twitter:description" content="<?php echo substr(esc_string($meta_description), 0, 200) ?>" />
-				<?php
-				if(isset($game->thumb_1)){
-					$thumb = $game->thumb_1;
-					if(substr($thumb, 0, 1) == '/'){
-						$thumb = DOMAIN . substr($thumb, 1);
-					}
-					echo('<meta name="twitter:image:src" content="'.$thumb.'">');
-					echo('<meta property="og:image" content="'.$thumb.'">');
-				}
-			}
-		?>
+		<title><?php echo esc_html(get_page_title()) ?></title>
+		<?php ca_seo_head() ?>
+		<link rel="icon" href="<?php echo DOMAIN ?>favicon.ico">
 		<?php load_plugin_headers() ?>
 		<link rel="preconnect" href="https://fonts.googleapis.com">
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,7 +25,7 @@
 			<header class="site-header">
 				<nav class="top-nav" id="mainNav" aria-label="<?php echo esc_attr(_t('Main navigation')); ?>">
 					<div class="nav-inner">
-						<a class="site-brand" href="<?php echo DOMAIN ?>" aria-label="<?php echo esc_attr(SITE_TITLE); ?>">
+						<a class="site-brand" href="<?php echo esc_url(ca_home_url()); ?>" aria-label="<?php echo esc_attr(SITE_TITLE); ?>">
 							<img src="<?php echo DOMAIN . SITE_LOGO ?>" class="site-logo" alt="<?php echo esc_attr(SITE_TITLE); ?>">
 						</a>
 						<div class="collapse nav-panel" id="navb">

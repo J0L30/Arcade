@@ -28,6 +28,8 @@ $game_url = esc_url($game_url);
 	<meta charset="utf-8">
 	<title><?php echo esc_html($game->title . ' | ' . SITE_TITLE); ?></title>
 	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+	<meta name="robots" content="noindex, follow">
+	<link rel="canonical" href="<?php echo esc_attr(get_permalink('game', $game->slug)); ?>">
 	<style>
 		html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
 		iframe { border: 0; width: 100vw; height: 100vh; display: block; }

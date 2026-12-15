@@ -29,8 +29,15 @@ if ($keyword !== '') {
 	$total_page = (int)$data['totalPages'];
 }
 
-$page_title = _t('Search') . ': ' . $keyword . ' | ' . SITE_TITLE;
-$meta_description = _t('Search results for') . ' ' . $keyword;
+$ca_seo_type = 'search';
+$ca_robots = 'noindex, follow';
+$ca_canonical_url = $keyword !== ''
+	? get_permalink('search', $keyword, ($cur_page > 1 ? array('page' => $cur_page) : array()))
+	: get_permalink('search');
+$page_title = _t('Search') . ($keyword !== '' ? ': ' . $keyword : '') . ' | ' . SITE_TITLE;
+$meta_description = $keyword !== ''
+	? _t('Search results for') . ' ' . $keyword . ' - ' . SITE_TITLE
+	: _t('Search games on') . ' ' . SITE_TITLE;
 
 include TEMPLATE_PATH . '/includes/header.php';
 ?>
@@ -38,26 +45,27 @@ include TEMPLATE_PATH . '/includes/header.php';
 	<div class="game-container">
 		<?php widget_aside('top-content'); ?>
 		<div class="content-wrapper">
-			<h3 class="item-title"><?php echo esc_html(_t('Search')); ?></h3>
-			<form class="mb-4" action="<?php echo esc_url(get_permalink('search')); ?>" method="get">
+			<h1 class="item-title archive-title"><?php echo esc_html(_t('Search')); ?></h1>
+			<form class="mb-4" action="<?php echo esc_url(get_permalink('search')); ?>" method="get" role="search">
 				<?php if (!PRETTY_URL) { ?>
 				<input type="hidden" name="viewpage" value="search">
 				<input type="hidden" name="key" value="">
 				<?php } ?>
+				<label class="sr-only" for="search-page-input"><?php echo esc_html(_t('Search games')); ?></label>
 				<div class="input-group">
-					<input type="text" class="form-control" name="<?php echo PRETTY_URL ? 'slug' : 'key'; ?>" value="<?php echo esc_attr($keyword); ?>" placeholder="<?php echo esc_attr(_t('Search games...')); ?>" required>
+					<input type="text" class="form-control" id="search-page-input" name="<?php echo PRETTY_URL ? 'slug' : 'key'; ?>" value="<?php echo esc_attr($keyword); ?>" placeholder="<?php echo esc_attr(_t('Search games...')); ?>" required>
 					<span class="input-group-append"><button class="btn btn-primary" type="submit"><?php echo esc_html(_t('Search')); ?></button></span>
 				</div>
 			</form>
 			<?php if ($keyword !== '') { ?>
-			<p><?php echo esc_html(_t('%a games in total.', $total_games)); ?> <?php echo esc_html(_t('Page %a of %b', $cur_page, max(1, $total_page))); ?></p>
+			<p class="archive-meta"><?php echo esc_html(_t('%a games in total.', $total_games)); ?> <?php echo esc_html(_t('Page %a of %b', $cur_page, max(1, $total_page))); ?></p>
 			<div class="grid-layout grid-wrapper">
 				<?php foreach ($games as $game) {
 					include TEMPLATE_PATH . '/includes/grid.php';
 				} ?>
 			</div>
 			<div class="pagination-wrapper">
-				<nav aria-label="Page navigation">
+				<nav aria-label="<?php echo esc_attr(_t('Page navigation')); ?>">
 					<?php render_pagination($total_page, $cur_page, 8, 'search', $keyword); ?>
 				</nav>
 			</div>

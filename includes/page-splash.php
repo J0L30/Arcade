@@ -16,6 +16,9 @@ if (!$game || !$game->published) {
 
 $page_title = $game->title . ' | ' . SITE_TITLE;
 $meta_description = trim(strip_tags((string)$game->description));
+$ca_seo_type = 'splash';
+$ca_robots = 'noindex, follow';
+$ca_canonical_url = get_permalink('game', $game->slug);
 
 include TEMPLATE_PATH . '/includes/header.php';
 ?>

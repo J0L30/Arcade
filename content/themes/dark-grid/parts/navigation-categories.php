@@ -11,7 +11,7 @@ if (isset($url_params[0]) && $url_params[0] === 'category' && isset($url_params[
 }
 ?>
 <nav class="category-nav" aria-label="<?php echo esc_attr(_t('Game categories')); ?>">
-	<a href="<?php echo esc_url(DOMAIN); ?>" class="category-nav-link"><?php echo esc_html(_t('All games')); ?></a>
+	<a href="<?php echo esc_url(ca_home_url()); ?>" class="category-nav-link"><?php echo esc_html(_t('All games')); ?></a>
 	<?php foreach ($ca_categories as $ca_cat) {
 		$ca_is_active = ($ca_current_category !== '' && $ca_current_category === $ca_cat->slug);
 		?>

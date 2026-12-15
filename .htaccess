@@ -8,6 +8,11 @@ RewriteRule ^classes/ - [F,L]
 RewriteRule ^includes/[^/]+\.json$ - [F,L]
 RewriteRule \.(sql|log|bak|old|sh|ini|env)$ - [F,L]
 
+# SEO files (served dynamically so URLs follow the current domain)
+RewriteRule ^robots\.txt$ robots.php [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
 RewriteCond %{SCRIPT_FILENAME} !-d
 RewriteCond %{SCRIPT_FILENAME} !-f
 

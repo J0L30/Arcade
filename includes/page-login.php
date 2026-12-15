@@ -5,6 +5,9 @@
 //  - index.php routes the public "login" page here (theme layout).
 
 $ca_visitor = (defined('IS_VISITOR_PAGE') && IS_VISITOR_PAGE);
+$ca_seo_type = 'account';
+$ca_robots = 'noindex, follow';
+$ca_canonical_url = get_permalink('login');
 $ca_login_error = '';
 $ca_login_username = '';
 

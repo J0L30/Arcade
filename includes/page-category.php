@@ -54,10 +54,12 @@ if($category){
 	if(isset($category->meta_description) && $category->meta_description != ''){
 		$meta_description = $category->meta_description;
 	} else {
-		$meta_description = _t('Play %a Games', $category->name).' | '.SITE_DESCRIPTION;
+		$meta_description = _t('Play %a games online for free on %b. Browse and play instantly in your browser.', $category->name, SITE_TITLE);
 	}
 	$archive_title = _t($category->name);
-	$page_title = _t('%a Games', $category->name).' | '.SITE_DESCRIPTION;
+	$page_title = _t('%a Games', $category->name).' - Play Online Free | '.SITE_TITLE;
+	$ca_seo_type = 'category';
+	$ca_canonical_url = get_permalink('category', $category->slug, ((int)$cur_page > 1 ? array('page' => (int)$cur_page) : array()));
 
 	require( TEMPLATE_PATH . '/archive.php' );
 } else {

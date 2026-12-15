@@ -19,12 +19,13 @@ Game::update_views($game->slug);
 // Refresh the game data so the view count is current on this page.
 $game = Game::getBySlug($slug);
 
-$page_title = $game->title . ' | ' . SITE_TITLE;
+$ca_seo_type = 'game';
+$ca_canonical_url = get_permalink('game', $game->slug);
+
+$page_title = $game->title . ' - Play Online Free | ' . SITE_TITLE;
 $meta_description = trim(strip_tags((string)$game->description));
-if (function_exists('mb_substr')) {
-	$meta_description = mb_substr($meta_description, 0, 160);
-} else {
-	$meta_description = substr($meta_description, 0, 160);
+if ($meta_description === '') {
+	$meta_description = 'Play ' . $game->title . ' online for free on ' . SITE_TITLE . '. No download needed, works in your browser.';
 }
 
 require(TEMPLATE_PATH . '/game.php');

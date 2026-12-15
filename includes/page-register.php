@@ -76,6 +76,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ca_register'])) {
 
 $page_title = _t('Register') . ' | ' . SITE_TITLE;
 $meta_description = _t('Register');
+$ca_seo_type = 'account';
+$ca_robots = 'noindex, follow';
+$ca_canonical_url = get_permalink('register');
 include TEMPLATE_PATH . '/includes/header.php';
 ?>
 <div class="container">

@@ -77,6 +77,9 @@ if ($ca_edit_mode && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ca_p
 
 $page_title = $profile->username . ' | ' . SITE_TITLE;
 $meta_description = _t('%a profile', $profile->username);
+$ca_seo_type = 'account';
+$ca_robots = 'noindex, follow';
+$ca_canonical_url = get_permalink('user', $profile->username);
 
 $favorites = $profile->favoriteGames();
 if (!is_array($favorites)) {

@@ -28,8 +28,18 @@ if ($tag !== '') {
 }
 
 $archive_title = $tag;
-$page_title = _t('%a Games', $tag) . ' | ' . SITE_TITLE;
-$meta_description = _t('%a Games', $tag);
+$ca_seo_type = 'tag';
+if ($tag !== '') {
+	$ca_canonical_url = get_permalink('tag', $tag, ($cur_page > 1 ? array('page' => $cur_page) : array()));
+	$page_title = _t('%a Games', $tag) . ' - Play Online Free | ' . SITE_TITLE;
+	$meta_description = _t('Play %a games online for free on %b. Browse and play instantly in your browser.', $tag, SITE_TITLE);
+} else {
+	$ca_seo_type = 'search';
+	$ca_robots = 'noindex, follow';
+	$ca_no_canonical = true;
+	$page_title = _t('Tag') . ' | ' . SITE_TITLE;
+	$meta_description = _t('No games found.');
+}
 
 include TEMPLATE_PATH . '/includes/header.php';
 ?>
@@ -37,16 +47,20 @@ include TEMPLATE_PATH . '/includes/header.php';
 	<div class="game-container">
 		<?php widget_aside('top-content'); ?>
 		<div class="content-wrapper">
-			<h3 class="item-title"><?php echo esc_html(_t('Tag') . ': ' . $archive_title); ?></h3>
+			<?php ca_breadcrumbs(array(
+				array('name' => _t('Home'), 'url' => ca_home_url()),
+				array('name' => _t('Tag') . ($tag !== '' ? ': ' . $archive_title : ''), 'url' => $ca_seo_type === 'tag' ? $ca_canonical_url : '')
+			)); ?>
+			<h1 class="item-title archive-title"><?php echo esc_html(_t('Tag') . ': ' . $archive_title); ?></h1>
 			<?php if ($tag !== '') { ?>
-			<p><?php echo esc_html(_t('%a games in total.', $total_games)); ?> <?php echo esc_html(_t('Page %a of %b', $cur_page, max(1, $total_page))); ?></p>
+			<p class="archive-meta"><?php echo esc_html(_t('%a games in total.', $total_games)); ?> <?php echo esc_html(_t('Page %a of %b', $cur_page, max(1, $total_page))); ?></p>
 			<div class="grid-layout grid-wrapper">
 				<?php foreach ($games as $game) {
 					include TEMPLATE_PATH . '/includes/grid.php';
 				} ?>
 			</div>
 			<div class="pagination-wrapper">
-				<nav aria-label="Page navigation">
+				<nav aria-label="<?php echo esc_attr(_t('Page navigation')); ?>">
 					<?php render_pagination($total_page, $cur_page, 8, 'tag', $tag); ?>
 				</nav>
 			</div>
