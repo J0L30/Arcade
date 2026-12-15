@@ -183,3 +183,30 @@ Not verified:
 - Email sending.
 - Apache/Nginx rewrite rules. Testing used a PHP router that emulates `.htaccess`.
 - Real third-party game packages beyond the test game.
+
+---
+
+## 9. Apache and real game zip test (2026-12-15)
+
+Ran Apache 2.4.58 (Ubuntu package, extracted in `/tmp`) with `AllowOverride All`, the repository `.htaccess` and PHP 8.3 FPM. Tested over HTTP on port 8088.
+
+Checked:
+
+- Pretty URLs: home, game, category, search, tag, user, login, register, full, splash, 404.
+- `.htaccess` blocks: `connect.php`, `connect-sample.php`, `db/`, `classes/`, `includes/*.json`, `.sql` and `.log` files return 403.
+- Static files: theme CSS/JS, images, thumbs, admin fonts, game folders.
+- Admin: login, dashboard, stats endpoint, game data endpoint, real zip upload.
+- Real game zip (Star Catcher: `index.html`, CSS, JS, `thumb_1.png`, `thumb_2.png`): uploaded through the admin form, extracted to `games/star-catcher`, thumbnails copied to `thumbs/`, new category and tags created, game page and assets return 200.
+- Visitor and user flows: register with captcha, login, comments, replies, votes, favorites, profile edit.
+- Missing static files return the 404 page with HTTP 404.
+
+Fixed in this pass:
+
+- `.htaccess`: the rewrite rule dropped existing query strings, so `/search/?slug=test` showed an empty search on Apache. Added `[QSA,L]`.
+- `index.php`: direct `/index.php` returned a 404. It now shows the home page.
+
+Notes:
+
+- The Apache test ran over plain HTTP, so `use_https` was `0` during the test. It was set back to `1` for the HTTPS preview.
+- The uploaded game was played in the browser through the preview server. Through Apache, the game page and all game files were checked over HTTP.
+- Not checked: Apache over HTTPS, mod_php, a subfolder install, or a live hosting provider.

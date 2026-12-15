@@ -11,6 +11,6 @@ RewriteRule \.(sql|log|bak|old|sh|ini|env)$ - [F,L]
 RewriteCond %{SCRIPT_FILENAME} !-d
 RewriteCond %{SCRIPT_FILENAME} !-f
 
-RewriteRule ^(.*)$ ./index.php?viewpage=$1
+RewriteRule ^(.*)$ ./index.php?viewpage=$1 [QSA,L]
 
 ErrorDocument 404 /index.php?viewpage=404
