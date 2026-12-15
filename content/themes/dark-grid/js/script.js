@@ -1,12 +1,32 @@
+function fitGameStage() {
+	var frame = document.getElementById('game-area');
+	if (!frame || !frame.parentElement) return;
+	var box = frame.parentElement;
+	var w = parseInt(frame.getAttribute('width'), 10) || 800;
+	var h = parseInt(frame.getAttribute('height'), 10) || 520;
+	var bw = box.clientWidth;
+	var bh = box.clientHeight;
+	if (!bw || !bh) return;
+	var scale = Math.min(bw / w, bh / h);
+	frame.style.width = w + 'px';
+	frame.style.height = h + 'px';
+	frame.style.transform = 'scale(' + scale + ')';
+	frame.style.left = Math.max(0, (bw - w * scale) / 2) + 'px';
+	frame.style.top = Math.max(0, (bh - h * scale) / 2) + 'px';
+}
+
 function open_fullscreen() {
-	var el = document.getElementById('game-area');
-	if (!el) return;
+	var frame = document.getElementById('game-area');
+	if (!frame) return;
+	var el = frame.parentElement || frame;
 	if (el.requestFullscreen) {
 		el.requestFullscreen();
 	} else if (el.webkitRequestFullscreen) {
 		el.webkitRequestFullscreen();
 	} else if (el.msRequestFullscreen) {
 		el.msRequestFullscreen();
+	} else if (frame.requestFullscreen) {
+		frame.requestFullscreen();
 	}
 }
 
@@ -24,7 +44,21 @@ function caThemeApi(action, data, done) {
 	}).then(function (res) { return res.text(); }).then(done).catch(function () { done('error'); });
 }
 
+function initGameStage() {
+	var frame = document.getElementById('game-area');
+	if (!frame || !frame.parentElement) return;
+	fitGameStage();
+	if (window.ResizeObserver) {
+		new ResizeObserver(fitGameStage).observe(frame.parentElement);
+	}
+	window.addEventListener('resize', fitGameStage);
+	window.addEventListener('load', fitGameStage);
+	document.addEventListener('fullscreenchange', fitGameStage);
+	document.addEventListener('webkitfullscreenchange', fitGameStage);
+}
+
 document.addEventListener('DOMContentLoaded', function () {
+	initGameStage();
 	var up = document.getElementById('upvote');
 	var down = document.getElementById('downvote');
 	var fav = document.getElementById('favorite');

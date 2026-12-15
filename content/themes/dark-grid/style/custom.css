@@ -1,5 +1,24 @@
 /* Custom overrides for the dark-grid theme. */
-.comment-status.error { color: #ff6b81; }
-.comment-status.ok { color: #6bffa8; }
-.btn-load-more-games { display: inline-block; cursor: pointer; }
-.load-more-games-wrapper { text-align: center; margin: 1rem 0; }
+
+.comment-status.error {
+	color: #ff9a9a;
+}
+
+.comment-status.ok {
+	color: #b9f06a;
+}
+
+.btn-load-more-games {
+	display: inline-flex;
+	cursor: pointer;
+}
+
+.load-more-games-wrapper {
+	text-align: center;
+	margin: 22px 0 6px;
+}
+
+/* Keep widget markup readable on dark surfaces. */
+.footer-widgets .widget {
+	min-width: 140px;
+}

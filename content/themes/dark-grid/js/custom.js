@@ -60,13 +60,10 @@
 						img.setAttribute('src', src);
 						img.setAttribute('alt', game.title || '');
 					}
-					node.querySelectorAll('.list-title').forEach(function (titleEl) {
-						titleEl.childNodes.forEach(function (n) {
-							if (n.nodeType === 3 && n.nodeValue.indexOf('{{title}}') !== -1) {
-								n.nodeValue = n.nodeValue.replace('{{title}}', game.title || '');
-							}
-						});
-					});
+					var titleEl = node.querySelector('.list-title-text');
+					if (titleEl) {
+						titleEl.textContent = game.title || '';
+					}
 					node.classList.remove('item-append-template');
 					var star = node.querySelector('.star-rating img');
 					if (star) {

@@ -210,3 +210,39 @@ Notes:
 - The Apache test ran over plain HTTP, so `use_https` was `0` during the test. It was set back to `1` for the HTTPS preview.
 - The uploaded game was played in the browser through the preview server. Through Apache, the game page and all game files were checked over HTTP.
 - Not checked: Apache over HTTPS, mod_php, a subfolder install, or a live hosting provider.
+
+---
+
+## 10. Public theme redesign — "Midnight Arcade" (2026-12-15)
+
+Redesigned the public `dark-grid` theme around four rules: game first, mobile first, one clear action per area, and keyboard access for every control.
+
+Changed:
+
+- New visual system in `style/style.css`: dark stage surfaces, lime accent, Space Grotesk headings with Manrope body text, softer cards, clear focus rings, reduced-motion support, dark form controls.
+- Header: sticky full-width bar, working mobile menu (`#navb` target added), search inside the menu on small screens, account menu as a native dropdown for profile, edit and logout, active category highlight.
+- Home and archive: featured first card with overlaid title, hover/focus play badge, responsive 2/3/4/5 column grid, "Load more" button hidden when there are no more games.
+- Game page: side-by-side layout with sticky sidebar on desktop, game stage scales fixed-size games to fit any screen, fullscreen targets the stage so the game stays fitted, vote and favorite controls are real buttons with labels, empty leaderboard panel hidden, similar-games section hidden when empty.
+- Comments: replies now sit under the parent comment instead of beside it; reply indentation and borders fixed.
+- Recovery: 404 page shows one clear message and a "Back to home" button.
+- Brand: replaced `images/cloudarcade-logo.png` with a crisp transparent wordmark.
+
+Checked in the preview browser (Chrome) at 1440px and 390px, as guest and as user `player1`:
+
+- Home, category, game, login, profile, profile edit and 404 pages render without horizontal overflow.
+- Mobile menu opens and closes; search and Home link become visible.
+- Account menu opens and fits inside the 390px viewport.
+- Comments and replies load after login; the reply sits indented under its parent.
+- Star Catcher stage fits its container on mobile (307x200) and desktop; the game inside has no scrollbars. Fullscreen opens the stage and keeps the 16:10 frame fitted.
+- PHP syntax checks pass for all changed theme files; JavaScript syntax checks pass for `script.js` and `custom.js`.
+
+Not checked:
+
+- Firefox and Safari.
+- A real phone or touch device.
+- Very long titles, bios or translated text.
+- The admin panel, which uses its own styles.
+
+Notes:
+
+- The local test game CSS was adjusted so Star Catcher fits its player frame. This file is in `games/`, which is ignored by Git.
