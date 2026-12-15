@@ -15,7 +15,7 @@ if(isset($_POST['action'])){
 			if(isset($_POST['value']) && isset($_POST['ref'])){
 				$score = $_POST['value'];
 				$score = base64_decode($score);
-				$score = $score*1.33;
+				if(!is_numeric($score)){ die('x'); } $score = $score * 1.33;
 				if (strpos($score, '.')) { 
 				    //invalid
 				} else {
@@ -122,7 +122,7 @@ if(isset($_POST['action'])){
 			$type = $config['type'];
 			$amount = 10;
 			if(isset($config['amount'])){
-				$amount = $config['amount'];
+				$amount = (int)$config['amount']; if($amount < 1 || $amount > 50){ $amount = 10; }
 			}
 			$sql = null;
 			$game = null;
@@ -165,12 +165,67 @@ if(isset($_POST['action'])){
 				$row = $st->fetchAll(PDO::FETCH_ASSOC);
 				$list = [];
 				foreach($row as $item){
-					$item['game_title'] = Game::getById($item['game_id'])->title;
-					$item['username'] = User::getById($item['user_id'])->username;
+					$g = Game::getById($item['game_id']); $item['game_title'] = $g ? $g->title : '';
+					$u = User::getById($item['user_id']); $item['username'] = $u ? $u->username : '';
 					array_push($list, $item);
 				}
 				echo json_encode($list);
 			}	
+		}
+	} elseif ($_POST['action'] === 'upvote' || $_POST['action'] === 'downvote'){
+		$game_id = isset($_POST['game_id']) ? (int)$_POST['game_id'] : 0;
+		$game = $game_id ? Game::getById($game_id) : null;
+		if(!$game || !$game->published){ die('x'); }
+		$vote_type = ($_POST['action'] === 'upvote') ? 'upvote' : 'downvote';
+		$ip = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '';
+		$conn = open_connection();
+		$sql = 'SELECT id FROM votelogs WHERE game_id = :game_id AND ip = :ip AND action = :action LIMIT 1';
+		$st = $conn->prepare($sql);
+		$st->bindValue(":game_id", $game_id, PDO::PARAM_INT);
+		$st->bindValue(":ip", $ip, PDO::PARAM_STR);
+		$st->bindValue(":action", $vote_type, PDO::PARAM_STR);
+		$st->execute();
+		if($st->fetch()){
+			echo 'already';
+			return;
+		}
+		$sql = 'INSERT INTO votelogs ( game_id, ip, action ) VALUES ( :game_id, :ip, :action )';
+		$st = $conn->prepare($sql);
+		$st->bindValue(":game_id", $game_id, PDO::PARAM_INT);
+		$st->bindValue(":ip", $ip, PDO::PARAM_STR);
+		$st->bindValue(":action", $vote_type, PDO::PARAM_STR);
+		$st->execute();
+		if($vote_type === 'upvote'){
+			Game::upvote($game_id);
+		} else {
+			Game::downvote($game_id);
+		}
+		echo 'ok';
+	} elseif ($_POST['action'] === 'favorite'){
+		if(!$login_user){ die('login'); }
+		$game_id = isset($_POST['game_id']) ? (int)$_POST['game_id'] : 0;
+		$game = $game_id ? Game::getById($game_id) : null;
+		if(!$game || !$game->published){ die('x'); }
+		$conn = open_connection();
+		$sql = 'SELECT id FROM favorites WHERE user_id = :user_id AND game_id = :game_id LIMIT 1';
+		$st = $conn->prepare($sql);
+		$st->bindValue(":user_id", $login_user->id, PDO::PARAM_INT);
+		$st->bindValue(":game_id", $game_id, PDO::PARAM_INT);
+		$st->execute();
+		$row = $st->fetch();
+		if($row){
+			$sql = 'DELETE FROM favorites WHERE id = :id LIMIT 1';
+			$st = $conn->prepare($sql);
+			$st->bindValue(":id", $row['id'], PDO::PARAM_INT);
+			$st->execute();
+			echo 'removed';
+		} else {
+			$sql = 'INSERT INTO favorites ( game_id, user_id ) VALUES ( :game_id, :user_id )';
+			$st = $conn->prepare($sql);
+			$st->bindValue(":game_id", $game_id, PDO::PARAM_INT);
+			$st->bindValue(":user_id", $login_user->id, PDO::PARAM_INT);
+			$st->execute();
+			echo 'added';
 		}
 	} elseif ($_POST['action'] === 'load_ad'){
 		if(isset($_POST['value'])){

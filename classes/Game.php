@@ -54,15 +54,36 @@ class Game
 	{
 		$this->__construct($params);
 		$this->createdDate = date('Y-m-d H:i:s');
-		// Parse and store the publication date
-		if (isset($params['cratedDate']))
-		{
+	}
 
-			/*if ( count($createdDate) == 3 ) {
-			list ( $y, $m, $d ) = $createdDate;
-			$this->createdDate = mktime ( 0, 0, 0, $m, $d, $y );
-			}*/
+	/**
+	 * Build a safe ORDER BY clause.
+	 * Only allowlisted columns and ASC/DESC are accepted, so a caller can
+	 * never inject SQL through the $sort argument.
+	 */
+	public static function safe_order($sort, $default = 'id DESC')
+	{
+		$sort = trim((string)$sort);
+		if (strtoupper($sort) === 'RAND()') {
+			return 'RAND()';
 		}
+		$columns = ['id', 'createddate', 'title', 'views', 'upvote', 'downvote', 'slug'];
+		if (preg_match('/^([A-Za-z_]+)\s+(ASC|DESC)$/i', $sort, $m)) {
+			if (in_array(strtolower($m[1]), $columns, true)) {
+				return $m[1] . ' ' . strtoupper($m[2]);
+			}
+		}
+		return $default;
+	}
+
+	private static function limit_values($amount, $page, $max = 1000)
+	{
+		$amount = (int)$amount;
+		$page = (int)$page;
+		if ($amount < 1) $amount = 1;
+		if ($amount > $max) $amount = $max;
+		if ($page < 0) $page = 0;
+		return [$amount, $page];
 	}
 
 	public static function getById($id)
@@ -101,8 +122,9 @@ class Game
 	public static function getList(int $amount = 1000, $sort = 'id DESC', int $page = 0, $count = true)
 	{
 		$conn = open_connection();
+		list($amount, $page) = self::limit_values($amount, $page);
 		$sql = "SELECT * FROM games WHERE published = 1
-			ORDER BY " . $sort . " LIMIT $amount OFFSET $page";
+			ORDER BY " . self::safe_order($sort) . " LIMIT $amount OFFSET $page";
 
 		$st = $conn->prepare($sql);
 		$st->execute();
@@ -114,7 +136,7 @@ class Game
 		}
 		$totalRows = 0;
 		if($count){
-			$totalRows = $conn->query('SELECT count(*) FROM games')->fetchColumn();
+			$totalRows = $conn->query('SELECT count(*) FROM games WHERE published = 1')->fetchColumn();
 		} else {
 			$totalRows = count($list);
 		}
@@ -134,8 +156,9 @@ class Game
 	{
 		// Get games on draft or unpublished
 		$conn = open_connection();
+		list($amount, $page) = self::limit_values($amount, $page);
 		$sql = "SELECT * FROM games WHERE published = 0
-			ORDER BY " . $sort . " LIMIT $amount OFFSET $page";
+			ORDER BY " . self::safe_order($sort) . " LIMIT $amount OFFSET $page";
 
 		$st = $conn->prepare($sql);
 		$st->execute();
@@ -147,7 +170,7 @@ class Game
 		}
 		$totalRows = 0;
 		if($count){
-			$totalRows = $conn->query('SELECT count(*) FROM games')->fetchColumn();
+			$totalRows = $conn->query('SELECT count(*) FROM games WHERE published = 0')->fetchColumn();
 		} else {
 			$totalRows = count($list);
 		}
@@ -175,6 +198,7 @@ class Game
 
 	public static function searchGame($keyword, int $amount = 20, int $page = 0){
 		$conn = open_connection();
+		list($amount, $page) = self::limit_values($amount, $page);
 		$sql = "SELECT * FROM games WHERE title LIKE :keyword
 			AND published = 1 ORDER BY id DESC LIMIT $amount OFFSET $page";
 
@@ -186,7 +210,8 @@ class Game
 		foreach ($row as $item) {
 			$list[] = new Game($item);
 		}
-		$sql = "SELECT count(*) FROM games WHERE title LIKE :keyword";
+		// Count only published games, so the page count matches the result list
+		$sql = "SELECT count(*) FROM games WHERE title LIKE :keyword AND published = 1";
 		$st = $conn->prepare($sql);
 		$st->bindValue(":keyword", '%'. $keyword .'%', PDO::PARAM_STR);
 		$st->execute();
@@ -196,7 +221,7 @@ class Game
 		{
 			$totalPages = ceil($totalRows / $amount);
 		}
-		
+
 		return (array(
 			"results" => $list,
 			"totalRows" => $totalRows,
@@ -206,6 +231,7 @@ class Game
 
 	public static function getListBySource($source, int $amount = 20, int $page = 0){
 		$conn = open_connection();
+		list($amount, $page) = self::limit_values($amount, $page);
 		$sql = "SELECT * FROM games WHERE source = :source
 			AND published = 1 ORDER BY id DESC LIMIT $amount OFFSET $page";
 
@@ -217,7 +243,7 @@ class Game
 		foreach ($row as $item) {
 			$list[] = new Game($item);
 		}
-		$sql = "SELECT count(*) FROM games WHERE source = :source";
+		$sql = "SELECT count(*) FROM games WHERE source = :source AND published = 1";
 		$st = $conn->prepare($sql);
 		$st->bindValue(":source", $source, PDO::PARAM_STR);
 		$st->execute();
@@ -238,12 +264,13 @@ class Game
 	public static function getListByTag($tag, int $amount = 1000, $sort = 'id DESC', int $page = 0, $count = true)
 	{
 		$conn = open_connection();
-		$sql = "SELECT games.* 
+		list($amount, $page) = self::limit_values($amount, $page);
+		$sql = "SELECT games.*
 				FROM games
 				INNER JOIN tag_links ON games.id = tag_links.game_id
 				INNER JOIN tags ON tag_links.tag_id = tags.id
 				WHERE tags.name = :tag AND games.published = 1
-				ORDER BY " . $sort . " LIMIT $amount OFFSET $page";
+				ORDER BY " . self::safe_order($sort) . " LIMIT $amount OFFSET $page";
 
 		$st = $conn->prepare($sql);
 		$st->bindValue(":tag", $tag, PDO::PARAM_STR);
@@ -256,7 +283,16 @@ class Game
 		}
 		$totalRows = 0;
 		if($count){
-			$totalRows = $conn->query('SELECT count(*) FROM games')->fetchColumn();
+			// Count the games that carry this tag only, not the whole games table
+			$sql = "SELECT count(*)
+					FROM games
+					INNER JOIN tag_links ON games.id = tag_links.game_id
+					INNER JOIN tags ON tag_links.tag_id = tags.id
+					WHERE tags.name = :tag AND games.published = 1";
+			$st = $conn->prepare($sql);
+			$st->bindValue(":tag", $tag, PDO::PARAM_STR);
+			$st->execute();
+			$totalRows = $st->fetchColumn();
 		} else {
 			$totalRows = count($list);
 		}
@@ -307,7 +343,7 @@ class Game
 		if(rand(0, 1000) <= 10){ // The chance this script being executed is 1%
 			$date = new \DateTime('now');
 			// remove 30 days
-			$date->sub(new DateInterval('P30D'));  
+			$date->sub(new DateInterval('P30D'));
 			$sql = "DELETE FROM trends WHERE created < '{$date->format('Y-m-d')}' ";
 			$st = $conn->prepare($sql);
 			$st->execute();
@@ -405,27 +441,14 @@ class Game
 	}
 
 	public function get_categories(){
-		$conn = open_connection();
-		$sql = 'SELECT tags.name
-		FROM tags
-		INNER JOIN tag_links ON tags.id = tag_links.tag_id
-		WHERE tag_links.game_id = :game_id';
-		$st = $conn->prepare($sql);
-		$st->bindValue(':game_id', $this->id);
-		$st->execute();
-		$tag_names = $st->fetchAll(PDO::FETCH_COLUMN);
-		if(count($tag_names)){
-			return implode(',', $tag_names);
-		} else {
-			return '';
-		}
+		// Deprecated: kept for backward compatibility with old themes.
+		// It reads the tag tables, use getCategoryList() for categories.
+		return $this->get_tags();
 	}
 
 	public function update_category()
 	{
 		if (is_null($this->id)) trigger_error("Game::update(): Attempt to update an Game object that does not have its ID property set.", E_USER_ERROR);
-		$prev_cats = Game::getById($this->id)->category; //Get previous category
-		//
 		$conn = open_connection();
 		$sql = "UPDATE games SET category=:category WHERE id = :id";
 
@@ -458,7 +481,6 @@ class Game
 			// Check if the tag already exists in the tags table
 			$sql = 'SELECT id FROM tags WHERE name = :name';
 			$st = $conn->prepare($sql);
-			$conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 			$st->bindValue(":name", $tag_name, PDO::PARAM_STR);
 			$st->execute();
 			$row = $st->fetch(PDO::FETCH_ASSOC);
@@ -469,7 +491,6 @@ class Game
 				// If the tag does not exist, insert it and use the new id
 				$sql = 'INSERT INTO tags (name) VALUES (:name)';
 				$st = $conn->prepare($sql);
-				$conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 				$st->bindValue(":name", $tag_name, PDO::PARAM_STR);
 				$st->execute();
 				$tag_ids[] = $conn->lastInsertId();
@@ -479,14 +500,12 @@ class Game
 		foreach ($tag_ids as $tag_id) {
 			$sql = 'INSERT INTO tag_links (game_id, tag_id) VALUES (:game_id, :tag_id)';
 			$st = $conn->prepare($sql);
-			$conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 			$st->bindValue(":game_id", $this->id, PDO::PARAM_INT);
 			$st->bindValue(":tag_id", $tag_id, PDO::PARAM_INT);
 			$st->execute();
 			//
 			$sql = 'UPDATE tags SET usage_count = usage_count + 1 WHERE id = :tag_id';
 			$st = $conn->prepare($sql);
-			$conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 			$st->bindValue(':tag_id', $tag_id, PDO::PARAM_INT);
 			$st->execute();
 		}
@@ -498,7 +517,7 @@ class Game
 		$conn = open_connection();
 		$conn->beginTransaction(); // Start a transaction to ensure atomicity of inserts
 		try {
-			$sql = 'INSERT INTO games ( createdDate, title, description, instructions, category, source, thumb_1, thumb_2, thumb_small, url, width, height, slug, tags, views, upvote, downvote, published ) 
+			$sql = 'INSERT INTO games ( createdDate, title, description, instructions, category, source, thumb_1, thumb_2, thumb_small, url, width, height, slug, tags, views, upvote, downvote, published )
 					  VALUES ( :createdDate, :title, :description, :instructions, :category, :source, :thumb_1, :thumb_2, :thumb_small, :url, :width, :height, :slug, :tags, 0, 0, 0, :published )';
 			$st = $conn->prepare($sql);
 			$st->bindValue(":createdDate", $this->createdDate, PDO::PARAM_STR);
@@ -534,7 +553,8 @@ class Game
 	public function update()
 	{
 		if (is_null($this->id)) trigger_error("Game::update(): Attempt to update an Game object that does not have its ID property set.", E_USER_ERROR);
-		$prev_cats = Game::getById($this->id)->category; //Get previous category
+		$current = Game::getById($this->id);
+		$prev_cats = $current ? $current->category : null; //Get previous category
 		//
 		$conn = open_connection();
 		$conn->beginTransaction(); // Start a transaction
@@ -561,7 +581,6 @@ class Game
 			// Update category listing
 			if($prev_cats != $this->category){
 				$st = $conn->prepare("DELETE FROM cat_links WHERE gameid = :id");
-				$conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 				$st->bindValue(":id", $this->id, PDO::PARAM_INT);
 				$st->execute();
 
@@ -569,8 +588,16 @@ class Game
 				if(is_array($cats)){ //Add new category if not exist
 					$length = count($cats);
 					for($i = 0; $i < $length; $i++){
-						$category = Category::getByName($cats[$i]);
-						$category->addToCategory($this->id, $category->id);
+						$cat_name = trim($cats[$i]);
+						if($cat_name === ''){
+							continue;
+						}
+						$category = Category::getByName($cat_name);
+						// A category name that is not in the categories table used to
+						// crash this method with a fatal error on a null object.
+						if($category && $category->id){
+							$category->addToCategory($this->id, $category->id);
+						}
 					}
 				}
 			}
@@ -582,7 +609,6 @@ class Game
 				// Tags has been changed
 				if($old_tags != ''){
 					$st = $conn->prepare("DELETE FROM tag_links WHERE game_id = :id");
-					$conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 					$st->bindValue(":id", $this->id, PDO::PARAM_INT);
 					$st->execute();
 				}
@@ -597,7 +623,7 @@ class Game
 			$conn->rollBack();
 			throw $e;
 		}
-			
+
 	}
 
 	public function delete()
@@ -610,42 +636,42 @@ class Game
 		$st->execute();
 
 		$st = $conn->prepare("DELETE FROM cat_links WHERE gameid = :id");
-		$conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 		$st->bindValue(":id", $this->id, PDO::PARAM_INT);
 		$st->execute();
 		// Remove trends
 		$st = $conn->prepare("DELETE FROM trends WHERE slug = :slug");
-		$conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 		$st->bindValue(":slug", $this->slug, PDO::PARAM_STR);
 		$st->execute();
 		// Remove tag_links
 		$st = $conn->prepare("DELETE FROM tag_links WHERE game_id = :game_id");
-		$conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 		$st->bindValue(":game_id", $this->id, PDO::PARAM_STR);
 		$st->execute();
 		//
 		if ($this->source == 'self') // Remove game files
 		{
-			$src = '..' . $this->url;
-			$this->remove_game_folder($src);
-		}
-		if(substr($this->thumb_1, 0, 8) == '/thumbs/'){ // Remove thumbnail files
-			if(file_exists('..'.$this->thumb_1)){
-				unlink('..'.$this->thumb_1);
+			// Only delete inside the games folder. Without this check a bad
+			// "url" value could remove files outside ABSPATH.
+			$base = realpath(ABSPATH . 'games');
+			$src = realpath(ABSPATH . ltrim($this->url, '/'));
+			if($base && $src && strpos($src, $base . DIRECTORY_SEPARATOR) === 0){
+				$this->remove_game_folder($src);
 			}
 		}
-		if(substr($this->thumb_2, 0, 8) == '/thumbs/'){ // Remove thumbnail files
-			if(file_exists('..'.$this->thumb_2)){
-				unlink('..'.$this->thumb_2);
-			}
-		}
-		if(substr($this->thumb_small, 0, 8) == '/thumbs/'){ // Remove thumbnail files
-			if(file_exists('..'.$this->thumb_small)){
-				unlink('..'.$this->thumb_small);
+		// Remove thumbnail files
+		foreach (['thumb_1', 'thumb_2', 'thumb_small'] as $thumb_prop) {
+			$thumb = $this->$thumb_prop;
+			if(substr((string)$thumb, 0, 8) == '/thumbs/'){
+				$path = realpath(ABSPATH . ltrim($thumb, '/'));
+				$thumbs = realpath(ABSPATH . 'thumbs');
+				if($path && $thumbs && strpos($path, $thumbs . DIRECTORY_SEPARATOR) === 0 && is_file($path)){
+					unlink($path);
+				}
 			}
 		}
 		// Remove all content translations
-		delete_content_translation('game', $this->id);
+		if(function_exists('delete_content_translation')){
+			delete_content_translation('game', $this->id);
+		}
 	}
 	public function remove_game_folder($dir)
 	{

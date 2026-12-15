@@ -3,6 +3,7 @@
 $widget_data = get_pref('widgets') ?: "[]";
 $stored_widgets = json_decode($widget_data, true);
 
+require_once( ABSPATH . 'content/themes/theme-functions.php' );
 require_once( '../' . TEMPLATE_PATH . '/functions.php' );
 
 if(isset($stored_widgets['head']) && empty($stored_widgets['head'])){

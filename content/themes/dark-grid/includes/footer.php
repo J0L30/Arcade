@@ -35,6 +35,11 @@
 	</div>
 	</div>
 	</div>
+	<script type="text/javascript">
+		var CA_DOMAIN = <?php echo json_encode(DOMAIN); ?>;
+		var CA_LOGGED_IN = <?php echo $login_user ? 'true' : 'false'; ?>;
+		var CA_LOGIN_URL = <?php echo json_encode(get_permalink('login')); ?>;
+	</script>
 	<script type="text/javascript" src="<?php echo DOMAIN . TEMPLATE_PATH ?>/js/jquery-3.6.2.min.js"></script>
 	<script type="text/javascript" src="<?php echo DOMAIN . TEMPLATE_PATH ?>/js/lazysizes.min.js"></script>
 	<script type="text/javascript" src="<?php echo DOMAIN . TEMPLATE_PATH ?>/js/bootstrap.min.js"></script>

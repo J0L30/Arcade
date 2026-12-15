@@ -1,0 +1,139 @@
+/* Base styles for the dark-grid theme. */
+body {
+	background: #12141c;
+	color: #e6e8ef;
+	font-family: "Lato", Arial, sans-serif;
+}
+a { color: #7ec8ff; }
+a:hover { color: #a9dcff; }
+.site-container { padding: 0 0 2rem; }
+.site-content { min-height: 80vh; }
+.top-nav {
+	background: #1b1e2b;
+	padding: .6rem 1rem;
+}
+.top-nav .nav-link { color: #e6e8ef; }
+.top-nav .nav-link:hover { color: #7ec8ff; }
+.site-logo { max-height: 42px; }
+.nav-search { margin-right: 1rem; }
+.nav-categories {
+	background: #171a25;
+	padding: .4rem 1rem;
+	border-top: 1px solid #262a3b;
+}
+.category-nav { display: flex; flex-wrap: wrap; gap: .35rem; }
+.category-nav-link {
+	display: inline-block;
+	padding: .25rem .65rem;
+	border-radius: 4px;
+	background: #222638;
+	color: #cfd4e4;
+	text-decoration: none;
+	font-size: .9rem;
+}
+.category-nav-link:hover { background: #2e3450; color: #fff; }
+.game-container { padding: 1.2rem 1rem; }
+.content-wrapper { background: #1a1d29; border-radius: 6px; padding: 1.2rem; }
+.item-title {
+	font-size: 1.15rem;
+	margin: 1.2rem 0 .8rem;
+	padding-bottom: .4rem;
+	border-bottom: 1px solid #2a2f42;
+	color: #fff;
+}
+.grid-layout {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+	gap: 1rem;
+}
+.grid-item.span-2 { grid-column: span 2; }
+.item-grid a { text-decoration: none; color: inherit; display: block; }
+.list-game {
+	background: #202434;
+	border-radius: 6px;
+	overflow: hidden;
+	transition: transform .15s ease;
+}
+.list-game:hover { transform: translateY(-3px); }
+.list-thumbnail img {
+	width: 100%;
+	aspect-ratio: 4 / 3;
+	object-fit: cover;
+	display: block;
+	background: #262b3e;
+}
+.span-2 .list-thumbnail img { aspect-ratio: 8 / 3; }
+.list-title {
+	padding: .5rem;
+	font-size: .85rem;
+	line-height: 1.25;
+	text-align: center;
+}
+.star-rating img { width: 80px; }
+.game-iframe-container {
+	position: relative;
+	background: #000;
+	border-radius: 6px;
+	overflow: hidden;
+	padding-bottom: 62%;
+}
+.game-iframe {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	border: 0;
+}
+.single-title { font-size: 1.6rem; color: #fff; }
+.single-info-container {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: center;
+	gap: 1rem;
+	margin: 1rem 0;
+}
+.icon-vote { cursor: pointer; font-size: 1.4rem; margin-right: .6rem; color: #aab; }
+.icon-vote:hover { color: #fff; }
+.icon-vote.color-red, .icon-vote.favorited { color: #ff4f6d; }
+.icon-vote.voted { color: #7ec8ff; }
+.action-btn { display: flex; flex-wrap: wrap; gap: .8rem; margin: .8rem 0; }
+.single-icon a { color: #cfd4e4; }
+.cat-link, .tag-item {
+	display: inline-block;
+	margin: .15rem .3rem .15rem 0;
+	padding: .15rem .55rem;
+	background: #262b3e;
+	border-radius: 4px;
+	text-decoration: none;
+	font-size: .85rem;
+}
+.bottom-container { padding: 0 1rem 2rem; }
+.pagination-wrapper { margin-top: 1.5rem; }
+.footer { background: #171a25; padding: 2rem 1rem; margin-top: 2rem; }
+.copyright { background: #12141c; padding: .8rem; color: #889; font-size: .85rem; }
+.sidebar-widget { background: #1a1d29; border-radius: 6px; padding: 1rem; margin-bottom: 1rem; }
+.widget-title { font-size: 1rem; margin-bottom: .8rem; color: #fff; }
+.sidebar-game-list { list-style: none; padding: 0; margin: 0; }
+.sidebar-game-list li { margin-bottom: .6rem; }
+.sidebar-game-list a { display: flex; gap: .6rem; align-items: center; color: #cfd4e4; text-decoration: none; }
+.sidebar-game-list img { width: 64px; height: 48px; object-fit: cover; border-radius: 4px; }
+.comment-system { margin-top: 1rem; }
+.comment-item {
+	display: flex;
+	gap: .7rem;
+	padding: .8rem 0;
+	border-bottom: 1px solid #2a2f42;
+}
+.comment-item img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+.comment-body { flex: 1; }
+.comment-meta { font-size: .8rem; color: #99a; margin-bottom: .2rem; }
+.comment-text { white-space: pre-wrap; word-break: break-word; }
+.comment-actions a { font-size: .8rem; margin-right: .6rem; cursor: pointer; }
+.comment-replies { margin-left: 2.5rem; }
+.comment-form textarea { background: #12141c; color: #e6e8ef; border-color: #2a2f42; }
+.comment-form textarea:focus { background: #12141c; color: #e6e8ef; }
+.section { background: #1a1d29; border-radius: 6px; padding: 1.2rem; margin: 1rem 0; }
+.login-form, .register-form { max-width: 520px; }
+.form-control { background: #12141c; color: #e6e8ef; border-color: #2a2f42; }
+.form-control:focus { background: #12141c; color: #e6e8ef; }

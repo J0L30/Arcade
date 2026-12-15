@@ -1,6 +1,13 @@
-Options +FollowSymLinks
+Options +FollowSymLinks -Indexes
 RewriteEngine On
- 
+
+# Never serve credentials, schema or library code directly
+RewriteRule ^connect(-sample)?\.php$ - [F,L]
+RewriteRule ^db/ - [F,L]
+RewriteRule ^classes/ - [F,L]
+RewriteRule ^includes/[^/]+\.json$ - [F,L]
+RewriteRule \.(sql|log|bak|old|sh|ini|env)$ - [F,L]
+
 RewriteCond %{SCRIPT_FILENAME} !-d
 RewriteCond %{SCRIPT_FILENAME} !-f
 

@@ -1,0 +1,2 @@
+/* Styles for the comment system (replaces the old jquery-comments skin). */
+.comment-system .comment-item:last-child { border-bottom: 0; }

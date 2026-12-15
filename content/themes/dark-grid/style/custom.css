@@ -1,0 +1,5 @@
+/* Custom overrides for the dark-grid theme. */
+.comment-status.error { color: #ff6b81; }
+.comment-status.ok { color: #6bffa8; }
+.btn-load-more-games { display: inline-block; cursor: pointer; }
+.load-more-games-wrapper { text-align: center; margin: 1rem 0; }

@@ -89,7 +89,7 @@ if(!file_exists("content/plugins")){
 									</div>
 									<div class="mb-3">
 										<label for="admin_password">Admin password:</label>
-										<input type="text" minlength="6" id="admin_password" name="admin_password" class="form-control" value="" autocomplete="off" required>
+										<input type="password" minlength="8" id="admin_password" name="admin_password" class="form-control" value="" autocomplete="new-password" required>
 									</div>
 									<button type="submit" class="btn btn-primary btn-md">Submit</button>
 								</form>
@@ -104,13 +104,13 @@ if(!file_exists("content/plugins")){
 						$admin_user_ori = $_POST['admin_user'];
 						$admin_user = preg_replace('~[^A-Za-z0-9-_]~','', $_POST['admin_user']);
 						if($admin_user == $admin_user_ori){
-							$admin_password = password_hash($_POST['admin_password'], PASSWORD_DEFAULT);
+							if(strlen((string)$_POST['admin_password']) < 8){ die('Error. Password must be at least 8 characters.'); } $admin_password = password_hash($_POST['admin_password'], PASSWORD_DEFAULT);
 							$filecontent = file_get_contents('connect-sample.php');
 							$filecontent = str_replace('db_name', $_SESSION['db_name'], $filecontent);
 							$filecontent = str_replace('db_host', $_SESSION['db_host'], $filecontent);
 							$filecontent = str_replace('db_user', $_SESSION['db_user'], $filecontent);
-							$filecontent = str_replace('db_password', $_SESSION['db_password'], $filecontent);
-							file_put_contents("connect.php", $filecontent);
+							$filecontent = str_replace('db_password', addcslashes($_SESSION['db_password'], "'\\"), $filecontent);
+							file_put_contents("connect.php", $filecontent); @chmod("connect.php", 0640);
 									//Insert new admin users
 							$conn = new PDO("mysql:host=".$_SESSION['db_host'].";dbname=".$_SESSION['db_name'], $_SESSION['db_user'], $_SESSION['db_password']);
 							$conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);

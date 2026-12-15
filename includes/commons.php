@@ -165,8 +165,26 @@ function esc_int($int){
 	return (int)preg_replace('/[^0-9]/', '', $int);
 }
 function esc_url($str){
+	if($str === null) return '';
+	$str = trim((string)$str);
+	// Remove control characters; they are used to hide payloads
+	$str = preg_replace('/[\x00-\x1F\x7F]/u', '', $str);
+	if($str === '') return '';
+	// Quote and tag characters would break out of an HTML attribute
+	$str = str_replace(['"', "'", '<', '>', '`'], ['%22', '%27', '%3C', '%3E', '%60'], $str);
+	// Protocol-relative URLs are not allowed
+	if(substr($str, 0, 2) === '//') return '';
+	$scheme = parse_url($str, PHP_URL_SCHEME);
+	if($scheme === null){
+		// Relative or root-relative path, safe to keep
+		return $str;
+	}
+	$allowed = ['http', 'https', 'mailto'];
+	if(!in_array(strtolower($scheme), $allowed, true)){
+		// Blocks javascript:, data:, vbscript: and similar
+		return '';
+	}
 	return $str;
-	// Pass it for now, previously using filter_var($str, FILTER_SANITIZE_URL) that are now deprecated.
 }
 function esc_slug($str){
 	if($str == '') return $str;
@@ -1153,6 +1171,43 @@ function has_content_translation($content_type, $content_id, $language = null, $
     }
     $stmt->execute();
     return $stmt->fetchColumn() !== false;
+}
+
+// Escape a value for use inside an HTML attribute
+function esc_attr($str){
+	return htmlspecialchars((string)$str, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+// Escape a value for use inside HTML text
+function esc_html($str){
+	return htmlspecialchars((string)$str, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+// CSRF helpers. Call csrf_field() inside every state changing form and
+// csrf_verify() at the top of the handler.
+function csrf_token(){
+	if(empty($_SESSION['csrf_token'])){
+		$_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+	}
+	return $_SESSION['csrf_token'];
+}
+
+function csrf_field(){
+	return '<input type="hidden" name="csrf_token" value="' . esc_attr(csrf_token()) . '">';
+}
+
+function csrf_verify($token = null){
+	if($token === null){
+		if(isset($_POST['csrf_token'])){
+			$token = $_POST['csrf_token'];
+		} elseif(isset($_SERVER['HTTP_X_CSRF_TOKEN'])){
+			$token = $_SERVER['HTTP_X_CSRF_TOKEN'];
+		}
+	}
+	if(!is_string($token) || $token === '' || empty($_SESSION['csrf_token'])){
+		return false;
+	}
+	return hash_equals($_SESSION['csrf_token'], $token);
 }
 
 ?>

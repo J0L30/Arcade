@@ -89,8 +89,15 @@ define( "SITE_DOMAIN", $_SERVER['SERVER_NAME'] );
 // }
 
 function get_domain_port(){
-	//Used for localhost with port
-	$port = $_SERVER['SERVER_PORT'];
+	// Keep the port in the URL when the browser used a non-standard port
+	// (for example localhost:3000 or localhost:8080).
+	if(isset($_SERVER['HTTP_HOST']) && preg_match('/:(\d+)$/', $_SERVER['HTTP_HOST'], $m)){
+		$port = $m[1];
+		if($port !== '80' && $port !== '443'){
+			return ':'.$port;
+		}
+	}
+	$port = isset($_SERVER['SERVER_PORT']) ? $_SERVER['SERVER_PORT'] : '';
 	if($port && $port === '8080'){
 		return ':'.$port;
 	} else {
